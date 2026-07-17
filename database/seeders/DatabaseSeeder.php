@@ -88,7 +88,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ($products as $index => [$en, $uk, $price, $body, $accent]) {
             $product = Product::updateOrCreate(['sku' => 'VT-'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT)], [
-                'collection_id' => $collection->id, 'price_usd_cents' => $price * 100,
+                'collection_id' => $collection->id, 'price' => $price * 100,
                 'stock_quantity' => $index === 1 ? 0 : 5 + $index, 'is_published' => true,
                 'is_featured' => $index < 4, 'position' => $index + 1,
             ]);

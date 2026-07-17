@@ -66,7 +66,7 @@ class CartService
                 return (object) [
                     'product' => $product,
                     'quantity' => $quantity,
-                    'total_usd_cents' => $product->price_usd_cents * $quantity,
+                    'total_usd_cents' => $product->price * $quantity,
                 ];
             })
             ->filter(fn ($line) => $line->quantity > 0)

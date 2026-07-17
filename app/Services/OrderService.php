@@ -47,7 +47,7 @@ class OrderService
                     throw new RuntimeException("Insufficient stock for {$product->localized('name')}.");
                 }
                 $quantity += $requestedQuantity;
-                $subtotal += $product->price_usd_cents * $requestedQuantity;
+                $subtotal += $product->price * $requestedQuantity;
             }
 
             $shipping = $zone->rate_per_item_usd_cents * $quantity;
@@ -69,9 +69,9 @@ class OrderService
                     'product_id' => $product->id,
                     'sku' => $product->sku,
                     'name' => $product->localized('name'),
-                    'unit_price_usd_cents' => $product->price_usd_cents,
+                    'unit_price_usd_cents' => $product->price,
                     'quantity' => $itemQuantity,
-                    'line_total_usd_cents' => $product->price_usd_cents * $itemQuantity,
+                    'line_total_usd_cents' => $product->price * $itemQuantity,
                 ]);
                 $product->decrement('stock_quantity', $itemQuantity);
             }

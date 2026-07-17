@@ -36,6 +36,7 @@ class StorefrontTest extends TestCase
         $product = Product::where('sku', 'VT-001')->firstOrFail();
 
         $this->get('/products/grebinets')->assertOk()->assertSee('Add to cart');
+        $this->assertSame(4800, $product->price);
         $this->post(route('en.cart.add', $product), ['quantity' => 2])->assertRedirect();
         $this->get(route('en.cart.show'))->assertOk()->assertSee('Grebinets')->assertSee('96.00');
     }
@@ -91,6 +92,12 @@ class StorefrontTest extends TestCase
         foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones', 'orders', 'newsletter-subscribers'] as $resource) {
             $this->get('/admin/'.$resource)->assertOk();
         }
+
+        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones'] as $resource) {
+            $this->get('/admin/'.$resource.'/create')->assertOk();
+        }
+
+        $this->get('/admin/products/'.Product::firstOrFail()->getRouteKey().'/edit')->assertOk();
     }
 
     public function test_sitemap_contains_localized_product_urls(): void

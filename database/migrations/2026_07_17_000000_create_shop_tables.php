@@ -35,7 +35,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('collection_id')->nullable()->constrained()->nullOnDelete();
             $table->string('sku')->unique();
-            $table->unsignedBigInteger('price_usd_cents');
+            $table->unsignedBigInteger('price');
             $table->unsignedInteger('stock_quantity')->default(0);
             $table->boolean('is_published')->default(false)->index();
             $table->boolean('is_featured')->default(false)->index();

@@ -1,0 +1,117 @@
+.breadcrumbs {
+    margin-bottom: 25px;
+    color: #a49ab8;
+    font-size: 12px;
+}
+
+.breadcrumbs__link { color: inherit; }
+
+.product-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr);
+    align-items: start;
+    gap: 70px;
+    padding: 70px 0;
+}
+
+.product-gallery__main {
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    background: #f1d8f2;
+}
+
+.product-gallery__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.product-gallery__thumb {
+    overflow: hidden;
+    padding: 0;
+    border: 2px solid transparent;
+    aspect-ratio: 1;
+    background: none;
+    cursor: pointer;
+}
+
+.product-gallery__thumb--active { border-color: var(--color-lilac); }
+
+.product-gallery__thumb-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.product-detail__info {
+    position: sticky;
+    top: 30px;
+}
+
+.product-detail__eyebrow {
+    color: #a89dbb;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .16em;
+}
+
+.product-detail__title {
+    margin: 12px 0 18px;
+    font-size: clamp(34px, 4vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -.035em;
+}
+
+.product-detail__price {
+    margin-bottom: 24px;
+    font-size: 22px;
+}
+
+.product-detail__lead {
+    color: #766b91;
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+.product-detail__stock {
+    margin: 28px 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.purchase-form {
+    display: flex;
+    gap: 12px;
+}
+
+.purchase-form__quantity {
+    width: 76px;
+    border: 1px solid #c6bdd8;
+    border-radius: 999px;
+    outline: none;
+    text-align: center;
+}
+
+.purchase-form__button { flex: 1; }
+
+.product-detail__divider {
+    margin: 35px 0;
+    border: 0;
+    border-top: 1px solid #e5dfec;
+}
+
+@media (max-width: 900px) {
+    .product-detail { grid-template-columns: 1fr; }
+    .product-detail__info { position: static; }
+}
+
+@media (max-width: 600px) {
+    .product-detail { gap: 35px; padding: 40px 0; }
+}
