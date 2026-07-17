@@ -3,15 +3,15 @@
 namespace App\Filament\Resources\PostResource\Pages;
 
 use App\Filament\Resources\PostResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\EditRecord;
 
-class ManagePosts extends ManageRecords
+class EditPost extends EditRecord
 {
     protected static string $resource = PostResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [DeleteAction::make()];
     }
 }

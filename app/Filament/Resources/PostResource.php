@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PostResource\Pages\ManagePosts;
+use App\Filament\Resources\PostResource\Pages\CreatePost;
+use App\Filament\Resources\PostResource\Pages\EditPost;
+use App\Filament\Resources\PostResource\Pages\ListPosts;
 use App\Models\Post;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -48,6 +50,10 @@ class PostResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManagePosts::route('/')];
+        return [
+            'index' => ListPosts::route('/'),
+            'create' => CreatePost::route('/create'),
+            'edit' => EditPost::route('/{record}/edit'),
+        ];
     }
 }

@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CurrencyResource\Pages\ManageCurrencies;
+use App\Filament\Resources\CurrencyResource\Pages\CreateCurrency;
+use App\Filament\Resources\CurrencyResource\Pages\EditCurrency;
+use App\Filament\Resources\CurrencyResource\Pages\ListCurrencies;
 use App\Models\Currency;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -38,6 +40,10 @@ class CurrencyResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageCurrencies::route('/')];
+        return [
+            'index' => ListCurrencies::route('/'),
+            'create' => CreateCurrency::route('/create'),
+            'edit' => EditCurrency::route('/{record}/edit'),
+        ];
     }
 }

@@ -3,15 +3,15 @@
 namespace App\Filament\Resources\PageResource\Pages;
 
 use App\Filament\Resources\PageResource;
-use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\Pages\EditRecord;
 
-class ManagePages extends ManageRecords
+class EditPage extends EditRecord
 {
     protected static string $resource = PageResource::class;
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()];
+        return [DeleteAction::make()];
     }
 }

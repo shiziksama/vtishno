@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\NewsletterSubscriberResource\Pages\ManageNewsletterSubscribers;
+use App\Filament\Resources\NewsletterSubscriberResource\Pages\ListNewsletterSubscribers;
 use App\Models\NewsletterSubscriber;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Resource;
@@ -33,6 +33,6 @@ class NewsletterSubscriberResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageNewsletterSubscribers::route('/')];
+        return ['index' => ListNewsletterSubscribers::route('/')];
     }
 }

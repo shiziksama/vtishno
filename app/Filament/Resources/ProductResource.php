@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ProductResource\Pages\ManageProducts;
+use App\Filament\Resources\ProductResource\Pages\CreateProduct;
+use App\Filament\Resources\ProductResource\Pages\EditProduct;
+use App\Filament\Resources\ProductResource\Pages\ListProducts;
 use App\Models\Product;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -28,9 +30,7 @@ class ProductResource extends Resource
         return $schema->components([
             TextInput::make('sku')->required()->maxLength(100)->unique(ignoreRecord: true),
             Select::make('collection_id')->relationship('collection', 'id')->getOptionLabelFromRecordUsing(fn ($record) => $record->localized('name'))->searchable()->preload(),
-            TextInput::make('price_usd_cents')->label('Price, USD')->required()->numeric()->minValue(0)
-                ->formatStateUsing(fn ($state) => $state === null ? null : $state / 100)
-                ->dehydrateStateUsing(fn ($state) => (int) round(((float) $state) * 100)),
+            TextInput::make('price')->required()->integer()->minValue(0),
             TextInput::make('stock_quantity')->required()->numeric()->minValue(0)->default(0),
             TextInput::make('position')->numeric()->default(0),
             Toggle::make('is_published')->label('Published'),
@@ -58,7 +58,7 @@ class ProductResource extends Resource
         return $table->columns([
             TextColumn::make('sku')->searchable(),
             TextColumn::make('name')->state(fn (Product $record) => $record->localized('name'))->searchable(query: fn ($query, $search) => $query->whereHas('translations', fn ($query) => $query->where('name', 'like', "%{$search}%"))),
-            TextColumn::make('price_usd_cents')->label('Price')->formatStateUsing(fn ($state) => '$'.number_format($state / 100, 2)),
+            TextColumn::make('price')->formatStateUsing(fn ($state) => '$'.number_format($state / 100, 2)),
             TextColumn::make('stock_quantity')->label('Stock')->sortable(),
             IconColumn::make('is_published')->boolean(),
             IconColumn::make('is_featured')->boolean(),
@@ -67,6 +67,10 @@ class ProductResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageProducts::route('/')];
+        return [
+            'index' => ListProducts::route('/'),
+            'create' => CreateProduct::route('/create'),
+            'edit' => EditProduct::route('/{record}/edit'),
+        ];
     }
 }

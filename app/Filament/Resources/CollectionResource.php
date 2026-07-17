@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\CollectionResource\Pages\ManageCollections;
+use App\Filament\Resources\CollectionResource\Pages\CreateCollection;
+use App\Filament\Resources\CollectionResource\Pages\EditCollection;
+use App\Filament\Resources\CollectionResource\Pages\ListCollections;
 use App\Models\Collection;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -54,6 +56,10 @@ class CollectionResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageCollections::route('/')];
+        return [
+            'index' => ListCollections::route('/'),
+            'create' => CreateCollection::route('/create'),
+            'edit' => EditCollection::route('/{record}/edit'),
+        ];
     }
 }

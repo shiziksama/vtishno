@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\OrderResource\Pages;
 
 use App\Filament\Resources\OrderResource;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\EditRecord;
 
-class ManageOrders extends ManageRecords
+class EditOrder extends EditRecord
 {
     protected static string $resource = OrderResource::class;
 }

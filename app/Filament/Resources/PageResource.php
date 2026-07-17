@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\PageResource\Pages\ManagePages;
+use App\Filament\Resources\PageResource\Pages\CreatePage;
+use App\Filament\Resources\PageResource\Pages\EditPage;
+use App\Filament\Resources\PageResource\Pages\ListPages;
 use App\Models\Page;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -44,6 +46,10 @@ class PageResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManagePages::route('/')];
+        return [
+            'index' => ListPages::route('/'),
+            'create' => CreatePage::route('/create'),
+            'edit' => EditPage::route('/{record}/edit'),
+        ];
     }
 }

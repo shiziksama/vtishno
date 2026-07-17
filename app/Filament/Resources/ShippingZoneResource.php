@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources;
 
-use App\Filament\Resources\ShippingZoneResource\Pages\ManageShippingZones;
+use App\Filament\Resources\ShippingZoneResource\Pages\CreateShippingZone;
+use App\Filament\Resources\ShippingZoneResource\Pages\EditShippingZone;
+use App\Filament\Resources\ShippingZoneResource\Pages\ListShippingZones;
 use App\Models\ShippingZone;
 use App\Support\Countries;
 use Filament\Actions\DeleteAction;
@@ -47,6 +49,10 @@ class ShippingZoneResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageShippingZones::route('/')];
+        return [
+            'index' => ListShippingZones::route('/'),
+            'create' => CreateShippingZone::route('/create'),
+            'edit' => EditShippingZone::route('/{record}/edit'),
+        ];
     }
 }

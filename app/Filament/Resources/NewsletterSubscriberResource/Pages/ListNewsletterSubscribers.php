@@ -3,9 +3,9 @@
 namespace App\Filament\Resources\NewsletterSubscriberResource\Pages;
 
 use App\Filament\Resources\NewsletterSubscriberResource;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageNewsletterSubscribers extends ManageRecords
+class ListNewsletterSubscribers extends ListRecords
 {
     protected static string $resource = NewsletterSubscriberResource::class;
 }

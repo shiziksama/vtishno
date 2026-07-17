@@ -4,9 +4,9 @@ namespace App\Filament\Resources\CollectionResource\Pages;
 
 use App\Filament\Resources\CollectionResource;
 use Filament\Actions\CreateAction;
-use Filament\Resources\Pages\ManageRecords;
+use Filament\Resources\Pages\ListRecords;
 
-class ManageCollections extends ManageRecords
+class ListCollections extends ListRecords
 {
     protected static string $resource = CollectionResource::class;
 

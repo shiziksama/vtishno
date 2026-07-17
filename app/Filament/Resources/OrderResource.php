@@ -3,7 +3,8 @@
 namespace App\Filament\Resources;
 
 use App\Enums\OrderStatus;
-use App\Filament\Resources\OrderResource\Pages\ManageOrders;
+use App\Filament\Resources\OrderResource\Pages\EditOrder;
+use App\Filament\Resources\OrderResource\Pages\ListOrders;
 use App\Models\Order;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
@@ -62,6 +63,9 @@ class OrderResource extends Resource
 
     public static function getPages(): array
     {
-        return ['index' => ManageOrders::route('/')];
+        return [
+            'index' => ListOrders::route('/'),
+            'edit' => EditOrder::route('/{record}/edit'),
+        ];
     }
 }
