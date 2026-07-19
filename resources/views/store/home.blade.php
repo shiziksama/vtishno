@@ -52,7 +52,7 @@
             <div class="newsletter">
                 <h2 class="newsletter__title">{{ __('store.newsletter_title') }}</h2>
                 <p class="newsletter__text">{{ __('store.newsletter_text') }}</p>
-                <form class="newsletter__form" method="post" action="{{ route(app()->getLocale().'.newsletter') }}">
+                <form class="newsletter__form" method="post" action="{{ route(app()->getLocale().'.newsletter') }}" data-ajax-form data-reset-on-success>
                     @csrf
                     <input class="newsletter__input" type="email" name="email" required placeholder="{{ __('store.email_placeholder') }}" aria-label="{{ __('store.email') }}">
                     <button class="button newsletter__button" type="submit">{{ __('store.subscribe') }}</button>

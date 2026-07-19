@@ -51,9 +51,9 @@
                         </select>
                     </form>
                 @endif
-                <a class="cart-link" href="{{ route(app()->getLocale().'.cart.show') }}" aria-label="{{ __('store.cart') }}">
+                <a class="cart-link" href="{{ route(app()->getLocale().'.cart.show') }}" aria-label="{{ __('store.cart') }}" data-cart-link>
                     <svg width="24" height="27" viewBox="0 0 24 27" fill="none" aria-hidden="true"><path d="M5 8h14l1 16H4L5 8Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V6a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="1.7"/></svg>
-                    @if ($cartCount)<span class="cart-link__count">{{ $cartCount }}</span>@endif
+                    <span class="cart-link__count" data-cart-count @if(!$cartCount) hidden @endif>{{ $cartCount }}</span>
                 </a>
                 <button class="site-header__menu-button" type="button" @click="menuOpen = !menuOpen" aria-label="Menu">
                     <svg width="26" height="22" viewBox="0 0 26 22" fill="none"><path d="M1 2h24M1 11h24M1 20h24" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -65,7 +65,7 @@
             <a class="mobile-nav__link" href="{{ route(app()->getLocale().'.blog.index') }}">{{ __('store.blog') }}</a>
         </nav>
     </header>
-    @if (session('success'))<div class="alert alert--success">{{ session('success') }}</div>@endif
+    <div class="toast-region" data-toast-region data-error-message="{{ __('store.ajax_error') }}" aria-live="polite" aria-atomic="true"></div>
     <main>{{ $slot }}</main>
     <footer class="site-footer">
         <div class="shell site-footer__grid">

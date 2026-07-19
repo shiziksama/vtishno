@@ -21,7 +21,7 @@ return [
     'journal' => 'Letters from Vtishno', 'journal_intro' => 'Stories from the studio, new characters and small joys.',
     'read_article' => 'Read the story', 'newsletter_title' => 'Letters from Vtishno',
     'newsletter_text' => 'Occasional notes about new pieces and studio life. Nothing unnecessary.',
-    'subscribe' => 'subscribe', 'subscribed' => 'Thank you for subscribing!', 'email_placeholder' => 'your email',
+    'subscribe' => 'subscribe', 'subscribed' => 'Thank you for subscribing!', 'email_placeholder' => 'your email', 'ajax_error' => 'Something went wrong. Please try again.',
     'handmade' => 'entirely handmade in Kyiv', 'worldwide' => 'shipping worldwide', 'original' => 'original forms and paintings',
     'related_products' => 'You may also like', 'description' => 'About this piece',
     'zoom_image' => 'Zoom image', 'show_image' => 'Show image :number',

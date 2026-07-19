@@ -75,9 +75,38 @@ class StorefrontTest extends TestCase
             ->assertDontSee('product-detail__eyebrow', false)
             ->assertDontSee('VT-001');
         $this->assertSame(4800, $product->price);
-        $this->post(route('en.cart.add', $product), ['quantity' => 2])->assertRedirect();
+        $this->postJson(route('en.cart.add', $product), ['quantity' => 2])->assertOk();
         $this->get(route('en.cart.show'))->assertOk()->assertSee('Grebinets')->assertSee('96.00');
         $this->get(route('en.checkout.show'))->assertOk()->assertSee('Grebinets')->assertSee('$96.00');
+    }
+
+    public function test_cart_actions_return_ajax_payloads(): void
+    {
+        $product = Product::where('sku', 'VT-001')->firstOrFail();
+
+        $this->postJson(route('en.cart.add', $product), ['quantity' => 2])
+            ->assertOk()
+            ->assertJsonPath('message', __('store.added_to_cart'))
+            ->assertJsonPath('cartCount', 2)
+            ->assertJsonFragment(['cartCount' => 2])
+            ->assertJsonStructure(['cartHtml']);
+
+        $this->patchJson(route('en.cart.update', $product), ['quantity' => 1])
+            ->assertOk()
+            ->assertJsonPath('cartCount', 1);
+
+        $this->deleteJson(route('en.cart.remove', $product))
+            ->assertOk()
+            ->assertJsonPath('cartCount', 0);
+    }
+
+    public function test_newsletter_subscription_returns_an_ajax_message(): void
+    {
+        $this->postJson(route('en.newsletter'), ['email' => 'Person@Example.com'])
+            ->assertOk()
+            ->assertJsonPath('message', __('store.subscribed'));
+
+        $this->assertDatabaseHas('newsletter_subscribers', ['email' => 'person@example.com']);
     }
 
     public function test_money_is_formatted_for_the_storefront_locale(): void
@@ -105,14 +134,14 @@ class StorefrontTest extends TestCase
         $stock = $product->stock_quantity;
         $this->post(route('en.cart.add', $product), ['quantity' => 2]);
 
-        $response = $this->post(route('en.checkout.store'), [
+        $response = $this->postJson(route('en.checkout.store'), [
             'first_name' => 'Test', 'last_name' => 'Buyer', 'email' => 'buyer@example.com',
             'phone' => '+380000000000', 'country_code' => 'UA', 'city' => 'Kyiv',
             'nova_poshta_location' => 'Branch 1', 'customer_comment' => 'Careful, please',
         ]);
 
         $order = Order::firstOrFail();
-        $response->assertRedirect(route('en.checkout.success', $order));
+        $response->assertOk()->assertJsonPath('redirectUrl', route('en.checkout.success', $order));
         $this->assertSame(2, $order->shipping_items_count);
         $this->assertSame(600, $order->shipping_usd_cents);
         $this->assertSame(10200, $order->total_usd_cents);

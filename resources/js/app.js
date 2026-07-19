@@ -2,6 +2,100 @@ import Alpine from 'alpinejs';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import 'photoswipe/style.css';
 
+const toastRegion = document.querySelector('[data-toast-region]');
+
+const showToast = (message, type = 'success') => {
+    if (!toastRegion || !message) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast toast--${type}`;
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.textContent = message;
+    toastRegion.append(toast);
+
+    requestAnimationFrame(() => toast.classList.add('toast--visible'));
+    window.setTimeout(() => {
+        toast.classList.remove('toast--visible');
+        toast.addEventListener('transitionend', () => toast.remove(), { once: true });
+        window.setTimeout(() => toast.remove(), 400);
+    }, 4000);
+};
+
+const updateCartCount = (count) => {
+    const badge = document.querySelector('[data-cart-count]');
+    if (!badge || typeof count !== 'number') return;
+
+    badge.textContent = count;
+    badge.hidden = count === 0;
+};
+
+const responseError = async (response) => {
+    try {
+        const payload = await response.json();
+        const validationMessage = Object.values(payload.errors || {}).flat()[0];
+        return validationMessage || payload.message;
+    } catch {
+        return null;
+    }
+};
+
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest('form[data-ajax-form]');
+    if (!form) return;
+
+    event.preventDefault();
+    if (form.dataset.submitting === 'true') return;
+
+    form.dataset.submitting = 'true';
+    const submitter = event.submitter;
+    if (submitter) submitter.disabled = true;
+
+    try {
+        const response = await fetch(form.action, {
+            method: form.method,
+            body: new FormData(form),
+            headers: {
+                Accept: 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error(await responseError(response) || toastRegion?.dataset.errorMessage);
+        }
+
+        const payload = await response.json();
+
+        if (payload.redirectUrl) {
+            window.location.assign(payload.redirectUrl);
+            return;
+        }
+
+        updateCartCount(payload.cartCount);
+
+        const cartContent = document.querySelector('[data-cart-content]');
+        if (cartContent && payload.cartHtml) {
+            const template = document.createElement('template');
+            template.innerHTML = payload.cartHtml.trim();
+            cartContent.replaceWith(template.content.firstElementChild);
+        }
+
+        if (form.hasAttribute('data-reset-on-success')) form.reset();
+        showToast(payload.message);
+    } catch (error) {
+        showToast(error.message || toastRegion?.dataset.errorMessage, 'error');
+    } finally {
+        delete form.dataset.submitting;
+        if (submitter) submitter.disabled = false;
+    }
+});
+
+document.addEventListener('change', (event) => {
+    if (event.target.matches('[data-ajax-submit-on-change]')) {
+        event.target.form?.requestSubmit();
+    }
+});
+
 document.querySelectorAll('[data-product-gallery]').forEach((gallery) => {
     const galleryLinks = [...gallery.querySelectorAll('.product-gallery__zoom')];
     const thumbnailStrip = gallery.querySelector('.product-gallery__thumbs');

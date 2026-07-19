@@ -1,12 +1,11 @@
 @php($zoneData = $zones->map(fn($zone) => ['name' => $zone->name, 'rate' => $zone->rate_per_item_usd_cents, 'fallback' => $zone->is_fallback, 'countries' => $zone->countries->pluck('country_code')])->values())
 <x-store.layout :title="__('store.checkout')">
-    <form class="checkout" method="post" action="{{ route(app()->getLocale().'.checkout.store') }}"
+    <form class="checkout" method="post" action="{{ route(app()->getLocale().'.checkout.store') }}" data-ajax-form
           x-data="{ country: @js(old('country_code', 'UA')), zones: @js($zoneData), quantity: {{ $lines->sum('quantity') }}, subtotal: {{ $subtotal }}, currency: @js($currency->code), currencyRate: {{ (float) $currency->rate_from_usd }}, locale: @js(app()->getLocale()), get zone() { return this.zones.find(z => z.countries.includes(this.country)) || this.zones.find(z => z.fallback) }, get shipping() { return this.zone ? this.zone.rate * this.quantity : 0 }, money(cents) { return new Intl.NumberFormat(this.locale, { style: 'currency', currency: this.currency }).format((cents / 100) * this.currencyRate) } }">
         @csrf
         <div class="shell checkout__layout">
             <section class="checkout__details">
                 <h1 class="page-title">{{ __('store.checkout') }}</h1>
-                @if($errors->any())<div class="alert alert--error">{{ $errors->first('checkout') ?: $errors->first() }}</div>@endif
                 <div class="checkout-section">
                     <h2 class="checkout-section__title">{{ __('store.contact_details') }}</h2>
                     <div class="form-grid">

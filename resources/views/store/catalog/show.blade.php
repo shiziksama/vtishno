@@ -88,7 +88,7 @@
             <div class="product-detail__price"><x-store.price :amount="$product->price" /></div>
             @if($translation->short_description)<p class="product-detail__lead">{{ $translation->short_description }}</p>@endif
             <div class="product-detail__stock">{{ $product->in_stock ? __('store.in_stock') : __('store.out_of_stock') }}</div>
-            <form class="purchase-form" method="post" action="{{ route(app()->getLocale().'.cart.add', $product) }}">
+            <form class="purchase-form" method="post" action="{{ route(app()->getLocale().'.cart.add', $product) }}" data-ajax-form>
                 @csrf
                 <input class="purchase-form__quantity" name="quantity" type="number" min="1" max="{{ $product->stock_quantity }}" value="1" aria-label="{{ __('store.quantity') }}" @disabled(!$product->in_stock)>
                 <button class="button purchase-form__button" type="submit" @disabled(!$product->in_stock)>{{ __('store.add_to_cart') }}</button>
