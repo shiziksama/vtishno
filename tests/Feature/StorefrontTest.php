@@ -35,10 +35,25 @@ class StorefrontTest extends TestCase
     {
         $product = Product::where('sku', 'VT-001')->firstOrFail();
 
-        $this->get('/products/grebinets')->assertOk()->assertSee('Add to cart');
+        $response = $this->get('/products/grebinets');
+
+        $response->assertOk()
+            ->assertSee('Add to cart')
+            ->assertSeeInOrder(['Shop', 'Pysanka Collection', 'Grebinets'])
+            ->assertSee('href="'.route('en.collections.show', 'pysanka-collection').'"', false)
+            ->assertDontSee('VT-001');
+        $this->assertSame(1, substr_count($response->getContent(), 'Pysanka Collection'));
         $this->assertSame(4800, $product->price);
         $this->post(route('en.cart.add', $product), ['quantity' => 2])->assertRedirect();
         $this->get(route('en.cart.show'))->assertOk()->assertSee('Grebinets')->assertSee('96.00');
+    }
+
+    public function test_out_of_stock_product_is_marked_as_sold_out_in_each_locale(): void
+    {
+        Product::where('sku', 'VT-001')->update(['stock_quantity' => 0]);
+
+        $this->get('/products/grebinets')->assertOk()->assertSee('Sold out');
+        $this->get('/uk/products/grebinci')->assertOk()->assertSee('Продано');
     }
 
     public function test_checkout_creates_snapshot_and_decrements_stock(): void

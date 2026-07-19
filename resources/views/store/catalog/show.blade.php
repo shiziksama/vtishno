@@ -1,10 +1,17 @@
 @php($translation = $product->translation())
+@php($collectionTranslation = $product->collection?->translation())
 @php($images = $product->images)
 @php($primary = $product->primaryImage())
 <x-store.layout :title="$translation->seo_title ?: $translation->name" :description="$translation->seo_description ?: $translation->short_description" :image="$primary ? url(Storage::url($primary->path)) : null">
     <div class="shell product-detail" x-data="{ active: {{ $primary?->id ?: 'null' }} }">
         <div class="product-gallery">
-            <div class="breadcrumbs"><a class="breadcrumbs__link" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.shop') }}</a> / {{ $translation->name }}</div>
+            <div class="breadcrumbs">
+                <a class="breadcrumbs__link" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.shop') }}</a>
+                @if($collectionTranslation)
+                    / <a class="breadcrumbs__link" href="{{ route(app()->getLocale().'.collections.show', $collectionTranslation->slug) }}">{{ $collectionTranslation->name }}</a>
+                @endif
+                / {{ $translation->name }}
+            </div>
             <div class="product-gallery__main">
                 @forelse($images as $image)
                     <img class="product-gallery__image" x-cloak x-show="active === {{ $image->id }}" src="{{ Storage::url($image->path) }}" alt="{{ $image->alt() ?: $translation->name }}">
@@ -17,7 +24,6 @@
             </div>@endif
         </div>
         <div class="product-detail__info">
-            <div class="product-detail__eyebrow">{{ $product->collection?->localized('name') ?: __('store.shop') }} · {{ $product->sku }}</div>
             <h1 class="product-detail__title">{{ $translation->name }}</h1>
             <div class="product-detail__price">{{ App\Support\Money::format($product->price) }}</div>
             @if($translation->short_description)<p class="product-detail__lead">{{ $translation->short_description }}</p>@endif

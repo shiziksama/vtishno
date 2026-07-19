@@ -6,7 +6,7 @@ return [
     'view_all' => 'view all', 'featured_collection' => 'Featured collection', 'available_now' => 'Available now',
     'hero_title' => 'Small joyful things, made slowly by hand',
     'hero_text' => 'Original ceramic characters and warm details for your everyday rituals.',
-    'discover' => 'discover the shop', 'out_of_stock' => 'Out of stock', 'in_stock' => 'In stock',
+    'discover' => 'discover the shop', 'out_of_stock' => 'Sold out', 'in_stock' => 'In stock',
     'add_to_cart' => 'Add to cart', 'added_to_cart' => 'Added to cart', 'cart_updated' => 'Cart updated',
     'your_cart' => 'Your cart', 'empty_cart' => 'Your cart is empty', 'continue_shopping' => 'Continue shopping',
     'product' => 'Product', 'price' => 'Price', 'quantity' => 'Quantity', 'total' => 'Total', 'subtotal' => 'Subtotal',
