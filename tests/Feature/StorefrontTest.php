@@ -41,8 +41,8 @@ class StorefrontTest extends TestCase
             ->assertSee('Add to cart')
             ->assertSeeInOrder(['Shop', 'Pysanka Collection', 'Grebinets'])
             ->assertSee('href="'.route('en.collections.show', 'pysanka-collection').'"', false)
+            ->assertDontSee('product-detail__eyebrow', false)
             ->assertDontSee('VT-001');
-        $this->assertSame(1, substr_count($response->getContent(), 'Pysanka Collection'));
         $this->assertSame(4800, $product->price);
         $this->post(route('en.cart.add', $product), ['quantity' => 2])->assertRedirect();
         $this->get(route('en.cart.show'))->assertOk()->assertSee('Grebinets')->assertSee('96.00');
@@ -127,5 +127,19 @@ class StorefrontTest extends TestCase
     {
         $this->get('/products/grebinets')->assertOk()
             ->assertSee('href="'.route('uk.products.show', 'grebinci').'"', false);
+    }
+
+    public function test_product_page_contains_localized_breadcrumb_structured_data(): void
+    {
+        $this->get('/products/grebinets')->assertOk()
+            ->assertSee('"@type":"BreadcrumbList"', false)
+            ->assertSee('"position":1,"name":"Shop","item":"'.route('en.catalog.index').'"', false)
+            ->assertSee('"position":2,"name":"Pysanka Collection","item":"'.route('en.collections.show', 'pysanka-collection').'"', false)
+            ->assertSee('"position":3,"name":"Grebinets","item":"'.route('en.products.show', 'grebinets').'"', false);
+
+        $this->get('/uk/products/grebinci')->assertOk()
+            ->assertSee('"position":1,"name":"Крамниця"', false)
+            ->assertSee('"position":2,"name":"Писанкова колекція"', false)
+            ->assertSee('"position":3,"name":"Гребінці"', false);
     }
 }
