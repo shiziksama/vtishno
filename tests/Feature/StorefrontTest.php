@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Filament\Resources\ProductResource\Pages\CreateProduct;
+use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Mail\AdminNewOrderMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
@@ -11,6 +13,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class StorefrontTest extends TestCase
@@ -113,6 +116,55 @@ class StorefrontTest extends TestCase
         }
 
         $this->get('/admin/products/'.Product::firstOrFail()->getRouteKey().'/edit')->assertOk();
+    }
+
+    public function test_admin_can_create_a_product_with_tabbed_translations(): void
+    {
+        $this->actingAs(User::firstOrFail());
+
+        Livewire::test(CreateProduct::class)
+            ->fillForm([
+                'sku' => 'TABS-001',
+                'price' => 2500,
+                'stock_quantity' => 4,
+                'images' => [],
+                'translations' => [
+                    'en' => ['name' => 'Tabbed product', 'slug' => 'tabbed-product'],
+                    'uk' => ['name' => 'Товар у вкладках', 'slug' => 'tovar-u-vkladkakh'],
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $product = Product::where('sku', 'TABS-001')->firstOrFail();
+
+        $this->assertDatabaseHas('product_translations', [
+            'product_id' => $product->id,
+            'locale' => 'en',
+            'name' => 'Tabbed product',
+        ]);
+        $this->assertDatabaseHas('product_translations', [
+            'product_id' => $product->id,
+            'locale' => 'uk',
+            'name' => 'Товар у вкладках',
+        ]);
+    }
+
+    public function test_admin_can_update_an_existing_tabbed_translation(): void
+    {
+        $this->actingAs(User::firstOrFail());
+        $product = Product::where('sku', 'VT-001')->firstOrFail();
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['translations.en.name' => 'Updated in tab'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseHas('product_translations', [
+            'product_id' => $product->id,
+            'locale' => 'en',
+            'name' => 'Updated in tab',
+        ]);
     }
 
     public function test_sitemap_contains_localized_product_urls(): void

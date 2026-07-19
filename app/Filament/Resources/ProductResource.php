@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\LocalizedTabs;
 use App\Filament\Resources\ProductResource\Pages\CreateProduct;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\ProductResource\Pages\ListProducts;
@@ -35,21 +36,20 @@ class ProductResource extends Resource
             TextInput::make('position')->numeric()->default(0),
             Toggle::make('is_published')->label('Published'),
             Toggle::make('is_featured')->label('Featured'),
-            Repeater::make('translations')->relationship()->default([['locale' => 'en'], ['locale' => 'uk']])->minItems(2)->schema([
-                Select::make('locale')->options(config('shop.locales'))->required()->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+            LocalizedTabs::make(fn (string $locale): array => [
                 TextInput::make('name')->required()->maxLength(255),
                 TextInput::make('slug')->required()->maxLength(255),
                 Textarea::make('short_description')->rows(3)->columnSpanFull(),
                 RichEditor::make('description')->columnSpanFull(),
                 TextInput::make('seo_title')->maxLength(255),
                 Textarea::make('seo_description')->rows(2),
-            ])->columns(2)->columnSpanFull(),
+            ]),
             Repeater::make('images')->relationship()->orderColumn('position')->reorderable()->schema([
                 FileUpload::make('path')->disk('public')->directory('products')->image()->required()->columnSpanFull(),
                 TextInput::make('alt_en')->label('Alt text EN'),
                 TextInput::make('alt_uk')->label('Alt text UK'),
                 Toggle::make('is_primary')->label('Main image'),
-            ])->columns(2)->columnSpanFull(),
+            ])->columns(2)->grid(['md' => 2, 'xl' => 3])->columnSpanFull(),
         ]);
     }
 
