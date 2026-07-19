@@ -38,7 +38,7 @@
 <x-store.layout :title="$translation->seo_title ?: $translation->name" :description="$translation->seo_description ?: $translation->short_description" :image="$primary ? url(Storage::url($primary->path)) : null">
     <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <div class="shell product-detail" x-data="{ active: {{ $primary?->id ?: 'null' }} }">
-        <div class="product-gallery">
+        <div class="product-gallery" data-product-gallery @gallery-image-change="active = $event.detail.id">
             <div class="breadcrumbs">
                 <a class="breadcrumbs__link" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.shop') }}</a>
                 @if($collectionTranslation)
@@ -48,13 +48,39 @@
             </div>
             <div class="product-gallery__main">
                 @forelse($images as $image)
-                    <img class="product-gallery__image" x-cloak x-show="active === {{ $image->id }}" src="{{ Storage::url($image->path) }}" alt="{{ $image->alt() ?: $translation->name }}">
+                    <a
+                        class="product-gallery__zoom"
+                        x-cloak
+                        x-show="active === {{ $image->id }}"
+                        href="{{ Storage::url($image->path) }}"
+                        data-image-id="{{ $image->id }}"
+                        target="_blank"
+                        title="{{ __('store.zoom_image') }}"
+                    >
+                        <img
+                            class="product-gallery__image"
+                            src="{{ Storage::url($image->path) }}"
+                            alt="{{ $image->alt() ?: $translation->name }}"
+                        >
+                        <span class="product-gallery__zoom-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 15.5 5 5M10.5 7.5v6M7.5 10.5h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                        </span>
+                    </a>
                 @empty
                     <div class="product-gallery__placeholder">◡̈</div>
                 @endforelse
             </div>
             @if($images->count() > 1)<div class="product-gallery__thumbs">
-                @foreach($images as $image)<button class="product-gallery__thumb" :class="{ 'product-gallery__thumb--active': active === {{ $image->id }} }" @click="active = {{ $image->id }}"><img class="product-gallery__thumb-image" src="{{ Storage::url($image->path) }}" alt=""></button>@endforeach
+                @foreach($images as $image)
+                    <button
+                        class="product-gallery__thumb"
+                        :class="{ 'product-gallery__thumb--active': active === {{ $image->id }} }"
+                        :aria-pressed="active === {{ $image->id }}"
+                        type="button"
+                        aria-label="{{ __('store.show_image', ['number' => $loop->iteration]) }}"
+                        @click="active = {{ $image->id }}"
+                    ><img class="product-gallery__thumb-image" src="{{ Storage::url($image->path) }}" alt="" draggable="false"></button>
+                @endforeach
             </div>@endif
         </div>
         <div class="product-detail__info">

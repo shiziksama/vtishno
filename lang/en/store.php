@@ -24,6 +24,7 @@ return [
     'subscribe' => 'subscribe', 'subscribed' => 'Thank you for subscribing!', 'email_placeholder' => 'your email',
     'handmade' => 'entirely handmade in Kyiv', 'worldwide' => 'shipping worldwide', 'original' => 'original forms and paintings',
     'related_products' => 'You may also like', 'description' => 'About this piece',
+    'zoom_image' => 'Zoom image', 'show_image' => 'Show image :number',
     'order_confirmation_subject' => 'Order :number confirmed', 'thank_you' => 'Thank you!',
     'order_received' => 'We received your order :number.', 'we_will_contact' => 'We will contact you shortly to arrange delivery.',
 ];

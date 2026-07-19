@@ -129,6 +129,25 @@ class StorefrontTest extends TestCase
             ->assertSee('href="'.route('uk.products.show', 'grebinci').'"', false);
     }
 
+    public function test_product_gallery_has_zoom_and_scrollable_thumbnails(): void
+    {
+        $product = Product::where('sku', 'VT-001')->firstOrFail();
+        $product->images()->create([
+            'path' => 'demo/product-2.svg',
+            'position' => 1,
+            'alt_en' => 'Second product view',
+            'alt_uk' => 'Другий ракурс товару',
+        ]);
+
+        $response = $this->get('/products/grebinets');
+
+        $response->assertOk()
+            ->assertSee('data-product-gallery', false)
+            ->assertSee('product-gallery__zoom', false)
+            ->assertSee('product-gallery__thumbs', false)
+            ->assertSee('Show image 2');
+    }
+
     public function test_product_page_contains_localized_breadcrumb_structured_data(): void
     {
         $this->get('/products/grebinets')->assertOk()

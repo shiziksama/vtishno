@@ -16,38 +16,103 @@
 
 .product-gallery__main {
     overflow: hidden;
+    position: relative;
     aspect-ratio: 1 / 1;
     background: #f1d8f2;
 }
 
+.product-gallery__zoom {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    color: white;
+    cursor: zoom-in;
+}
+
 .product-gallery__image {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.product-gallery__thumbs {
+.product-gallery__zoom-icon {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgb(255 255 255 / 55%);
+    border-radius: 50%;
+    background: rgb(76 60 111 / 68%);
+    box-shadow: 0 8px 24px rgb(40 25 62 / 18%);
+    place-items: center;
+    backdrop-filter: blur(8px);
+    transition: background-color .2s ease, transform .2s ease;
+}
+
+.product-gallery__zoom-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.product-gallery__zoom:hover .product-gallery__zoom-icon,
+.product-gallery__zoom:focus-visible .product-gallery__zoom-icon {
+    background: rgb(76 60 111 / 88%);
+    transform: scale(1.06);
+}
+
+.product-gallery__thumbs {
+    display: flex;
     gap: 10px;
+    overflow-x: auto;
     margin-top: 12px;
+    padding: 0 0 8px;
+    cursor: grab;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+}
+
+.product-gallery__thumbs::-webkit-scrollbar { display: none; }
+
+.product-gallery__thumbs--dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
 }
 
 .product-gallery__thumb {
+    flex: 0 0 88px;
     overflow: hidden;
     padding: 0;
     border: 2px solid transparent;
     aspect-ratio: 1;
     background: none;
-    cursor: pointer;
+    cursor: grab;
+    opacity: .72;
+    scroll-snap-align: start;
 }
 
-.product-gallery__thumb--active { border-color: var(--color-lilac); }
+.product-gallery__thumbs--dragging .product-gallery__thumb { cursor: grabbing; }
+
+.product-gallery__thumb:hover { opacity: 1; }
+
+.product-gallery__thumb--active {
+    border-color: var(--color-lilac);
+    opacity: 1;
+}
 
 .product-gallery__thumb-image {
     width: 100%;
     height: 100%;
     object-fit: cover;
+}
+
+.pswp__bg {
+    backdrop-filter: blur(4px);
 }
 
 .product-detail__info {
@@ -114,4 +179,6 @@
 
 @media (max-width: 600px) {
     .product-detail { gap: 35px; padding: 40px 0; }
+    .product-gallery__thumb { flex-basis: 72px; }
+    .product-gallery__zoom-icon { right: 12px; bottom: 12px; width: 42px; height: 42px; }
 }
