@@ -46,8 +46,57 @@ textarea { font: inherit; }
 .rich-text h3 { color: var(--color-ink); }
 
 .rich-text img {
+    display: block;
+    width: 100%;
     max-width: 100%;
     height: auto;
+}
+
+.rich-text .grid-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-block: 28px;
+}
+
+.rich-text .grid-layout-col {
+    min-width: 0;
+}
+
+.rich-text .grid-layout-col > :first-child { margin-top: 0; }
+.rich-text .grid-layout-col > :last-child { margin-bottom: 0; }
+
+.rich-text .grid-layout[data-from-breakpoint='default'] {
+    grid-template-columns: var(--cols);
+}
+
+.rich-text .grid-layout[data-from-breakpoint='default'] > .grid-layout-col {
+    grid-column: var(--col-span);
+}
+
+@media (min-width: 640px) {
+    .rich-text .grid-layout[data-from-breakpoint='sm'] { grid-template-columns: var(--cols); }
+    .rich-text .grid-layout[data-from-breakpoint='sm'] > .grid-layout-col { grid-column: var(--col-span); }
+}
+
+@media (min-width: 768px) {
+    .rich-text .grid-layout[data-from-breakpoint='md'] { grid-template-columns: var(--cols); }
+    .rich-text .grid-layout[data-from-breakpoint='md'] > .grid-layout-col { grid-column: var(--col-span); }
+}
+
+@media (min-width: 1024px) {
+    .rich-text .grid-layout[data-from-breakpoint='lg'] { grid-template-columns: var(--cols); }
+    .rich-text .grid-layout[data-from-breakpoint='lg'] > .grid-layout-col { grid-column: var(--col-span); }
+}
+
+@media (min-width: 1280px) {
+    .rich-text .grid-layout[data-from-breakpoint='xl'] { grid-template-columns: var(--cols); }
+    .rich-text .grid-layout[data-from-breakpoint='xl'] > .grid-layout-col { grid-column: var(--col-span); }
+}
+
+@media (min-width: 1536px) {
+    .rich-text .grid-layout[data-from-breakpoint='2xl'] { grid-template-columns: var(--cols); }
+    .rich-text .grid-layout[data-from-breakpoint='2xl'] > .grid-layout-col { grid-column: var(--col-span); }
 }
 
 .pagination { margin-top: 45px; }

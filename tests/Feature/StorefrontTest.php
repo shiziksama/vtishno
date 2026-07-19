@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
+use App\Filament\Forms\ContentEditor;
 use App\Filament\Resources\ProductResource\Pages\CreateProduct;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\TagResource\Pages\CreateTag;
@@ -10,6 +11,7 @@ use App\Mail\AdminNewOrderMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Collection as ProductCollection;
 use App\Models\Order;
+use App\Models\Post;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Tag;
@@ -38,6 +40,52 @@ class StorefrontTest extends TestCase
         $this->get('/uk')->assertOk()->assertSee('Писанкова колекція');
         $this->get('/shop')->assertOk()->assertSee('Grebinets');
         $this->get('/uk/collections/pysankova-kolektsiia')->assertOk()->assertSee('Писанкова колекція');
+    }
+
+    public function test_article_content_renders_uploaded_images_in_a_responsive_gallery(): void
+    {
+        Storage::disk('public')->put('content/posts/first.jpg', 'first image');
+        Storage::disk('public')->put('content/posts/second.jpg', 'second image');
+
+        $post = Post::firstOrFail();
+        $post->translations()->where('locale', 'en')->update([
+            'content' => <<<'HTML'
+                <p>Before gallery</p>
+                <div class="grid-layout" data-cols="2" data-from-breakpoint="md">
+                    <div class="grid-layout-col" data-col-span="1"><img src="" data-id="content/posts/first.jpg" alt="First"></div>
+                    <div class="grid-layout-col" data-col-span="1"><img src="" data-id="content/posts/second.jpg" alt="Second"></div>
+                </div>
+                HTML,
+        ]);
+
+        $this->get('/blog/little-guardians')
+            ->assertOk()
+            ->assertSee('class="grid-layout"', false)
+            ->assertSee('data-from-breakpoint="md"', false)
+            ->assertSee('--cols: repeat(2, minmax(0, 1fr))', false)
+            ->assertSee(Storage::disk('public')->url('content/posts/first.jpg'), false)
+            ->assertSee(Storage::disk('public')->url('content/posts/second.jpg'), false);
+    }
+
+    public function test_content_editor_enables_image_uploads_and_grids(): void
+    {
+        $editor = ContentEditor::make('content', 'content/posts');
+        $toolbarButtons = (new \ReflectionProperty($editor, 'toolbarButtons'))->getValue($editor);
+
+        $this->assertTrue($editor->hasFileAttachments());
+        $this->assertSame(['attachFiles', 'grid'], $toolbarButtons[0]);
+        $this->assertSame('public', $editor->getFileAttachmentsDiskName());
+        $this->assertSame('content/posts', $editor->getFileAttachmentsDirectory());
+    }
+
+    public function test_content_editor_media_buttons_are_clearly_visible_in_admin(): void
+    {
+        $this->actingAs(User::firstOrFail());
+
+        $this->get('/admin/posts/create')
+            ->assertOk()
+            ->assertSee('Додати фото')
+            ->assertSee('Галерея / колонки');
     }
 
     public function test_home_banner_is_image_only_and_links_to_catalog(): void

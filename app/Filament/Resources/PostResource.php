@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\ContentEditor;
 use App\Filament\Forms\LocalizedTabs;
 use App\Filament\Resources\PostResource\Pages\CreatePost;
 use App\Filament\Resources\PostResource\Pages\EditPost;
@@ -11,7 +12,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -32,7 +32,7 @@ class PostResource extends Resource
             DateTimePicker::make('published_at'), Toggle::make('is_published'), Toggle::make('is_featured'),
             LocalizedTabs::make(fn (string $locale): array => [
                 TextInput::make('title')->required(), TextInput::make('slug')->required(),
-                Textarea::make('excerpt')->rows(3)->columnSpanFull(), RichEditor::make('content')->columnSpanFull(),
+                Textarea::make('excerpt')->rows(3)->columnSpanFull(), ContentEditor::make('content', 'content/posts'),
                 TextInput::make('seo_title'), Textarea::make('seo_description')->rows(2),
             ]),
         ]);

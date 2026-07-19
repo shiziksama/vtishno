@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Forms\ContentEditor;
 use App\Filament\Forms\LocalizedTabs;
 use App\Filament\Resources\PageResource\Pages\CreatePage;
 use App\Filament\Resources\PageResource\Pages\EditPage;
@@ -9,7 +10,6 @@ use App\Filament\Resources\PageResource\Pages\ListPages;
 use App\Models\Page;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -29,7 +29,7 @@ class PageResource extends Resource
             Toggle::make('is_published'),
             LocalizedTabs::make(fn (string $locale): array => [
                 TextInput::make('title')->required(), TextInput::make('slug')->required(),
-                RichEditor::make('content')->columnSpanFull(), TextInput::make('seo_title'), Textarea::make('seo_description')->rows(2),
+                ContentEditor::make('content', 'content/pages'), TextInput::make('seo_title'), Textarea::make('seo_description')->rows(2),
             ]),
         ]);
     }

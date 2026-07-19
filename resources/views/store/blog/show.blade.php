@@ -4,6 +4,6 @@
         <div class="article-page__eyebrow">{{ optional($post->published_at)->translatedFormat('F j, Y') }}</div>
         <h1 class="article-page__title">{{ $translation->title }}</h1>
         @if($post->cover_path)<img class="article-page__cover" src="{{ Storage::url($post->cover_path) }}" alt="{{ $translation->title }}">@endif
-        <div class="rich-text article-page__content">{!! $translation->content !!}</div>
+        <div class="rich-text article-page__content">{{ \App\Support\RichContent::render($translation->content) }}</div>
     </article>
 </x-store.layout>
