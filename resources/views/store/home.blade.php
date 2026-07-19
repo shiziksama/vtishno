@@ -7,7 +7,7 @@
         <div class="shell collection-showcase__inner">
             <div class="section__heading">
                 <h2>{{ $collections->first()?->localized('name') ?: __('store.featured_collection') }}</h2>
-                <a class="button collection-showcase__button collection-showcase__button--desktop" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
+                <a class="button product-showcase__button product-showcase__button--heading" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
             </div>
             <div class="product-grid">
                 @forelse ($featuredProducts as $product)
@@ -16,7 +16,7 @@
                     <p>{{ __('store.empty_cart') }}</p>
                 @endforelse
             </div>
-            <a class="button collection-showcase__button collection-showcase__button--mobile" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
+            <a class="button product-showcase__button product-showcase__button--after-products" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
         </div>
     </section>
 
@@ -38,11 +38,12 @@
         <div class="shell">
             <div class="section__heading">
                 <h2>{{ __('store.available_now') }}</h2>
-                <a class="button" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
+                <a class="button product-showcase__button product-showcase__button--heading" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
             </div>
-            <div class="product-grid product-grid--five product-grid--mobile-four">
+            <div class="product-grid product-grid--five product-grid--hide-fifth-two-columns">
                 @foreach ($availableProducts as $product)<x-store.product-card :product="$product" />@endforeach
             </div>
+            <a class="button product-showcase__button product-showcase__button--after-products" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
         </div>
     </section>
 
