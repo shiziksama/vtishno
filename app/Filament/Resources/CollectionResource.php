@@ -9,7 +9,6 @@ use App\Filament\Resources\CollectionResource\Pages\ListCollections;
 use App\Models\Collection;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -31,7 +30,6 @@ class CollectionResource extends Resource
             Toggle::make('is_published')->label('Published'),
             Toggle::make('is_featured')->label('Featured'),
             TextInput::make('position')->numeric()->default(0),
-            FileUpload::make('image_path')->disk('public')->directory('collections')->image(),
             LocalizedTabs::make(fn (string $locale): array => [
                 TextInput::make('name')->required()->maxLength(255),
                 TextInput::make('slug')->required()->maxLength(255),
