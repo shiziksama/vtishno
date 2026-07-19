@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Collection;
 use App\Models\Post;
 use App\Models\Product;
+use App\Models\Setting;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -23,7 +24,8 @@ class HomeController extends Controller
             ->where('stock_quantity', '>', 0)->latest()->limit(5)->get();
         $featuredPost = Post::published()->with('translations')
             ->orderByDesc('is_featured')->latest('published_at')->first();
+        $heroPath = Setting::query()->where('key', Setting::HOME_HERO_IMAGE)->value('value');
 
-        return view('store.home', compact('collections', 'featuredProducts', 'availableProducts', 'featuredPost'));
+        return view('store.home', compact('collections', 'featuredProducts', 'availableProducts', 'featuredPost', 'heroPath'));
     }
 }

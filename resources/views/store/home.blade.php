@@ -1,21 +1,13 @@
 <x-store.layout>
-    @php($heroProduct = $featuredProducts->first())
-    @php($heroPath = $collections->first()?->image_path ?: $heroProduct?->primaryImage()?->path)
-    <section class="hero" @if($heroPath) style="--hero-image:url('{{ Storage::url($heroPath) }}')" @endif>
-        <div class="hero__content">
-            <div class="hero__copy">
-                <h1 class="hero__title">{{ __('store.hero_title') }}</h1>
-                <p class="hero__text">{{ __('store.hero_text') }}</p>
-                <a class="button" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.discover') }}</a>
-            </div>
-        </div>
-    </section>
+    <a class="hero" href="{{ route(app()->getLocale().'.catalog.index') }}" aria-label="{{ __('store.shop') }}">
+        @if($heroPath)<img class="hero__image" src="{{ Storage::url($heroPath) }}" alt="">@endif
+    </a>
 
-    <section class="section">
-        <div class="shell">
+    <section class="section collection-showcase">
+        <div class="shell collection-showcase__inner">
             <div class="section__heading">
                 <h2>{{ $collections->first()?->localized('name') ?: __('store.featured_collection') }}</h2>
-                <a class="button" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
+                <a class="button collection-showcase__button collection-showcase__button--desktop" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
             </div>
             <div class="product-grid">
                 @forelse ($featuredProducts as $product)
@@ -24,6 +16,7 @@
                     <p>{{ __('store.empty_cart') }}</p>
                 @endforelse
             </div>
+            <a class="button collection-showcase__button collection-showcase__button--mobile" href="{{ $collections->first() ? route(app()->getLocale().'.collections.show', $collections->first()->localized('slug')) : route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
         </div>
     </section>
 
@@ -47,7 +40,7 @@
                 <h2>{{ __('store.available_now') }}</h2>
                 <a class="button" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.view_all') }}</a>
             </div>
-            <div class="product-grid product-grid--five">
+            <div class="product-grid product-grid--five product-grid--mobile-four">
                 @foreach ($availableProducts as $product)<x-store.product-card :product="$product" />@endforeach
             </div>
         </div>

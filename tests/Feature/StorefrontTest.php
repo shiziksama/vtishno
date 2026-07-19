@@ -9,11 +9,13 @@ use App\Mail\AdminNewOrderMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use App\Support\Money;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -29,10 +31,33 @@ class StorefrontTest extends TestCase
 
     public function test_english_and_ukrainian_storefronts_render(): void
     {
-        $this->get('/')->assertOk()->assertSee('Small joyful things');
-        $this->get('/uk')->assertOk()->assertSee('Маленькі радісні речі');
+        $this->get('/')->assertOk()->assertSee('Pysanka Collection');
+        $this->get('/uk')->assertOk()->assertSee('Писанкова колекція');
         $this->get('/shop')->assertOk()->assertSee('Grebinets');
         $this->get('/uk/collections/pysankova-kolektsiia')->assertOk()->assertSee('Писанкова колекція');
+    }
+
+    public function test_home_banner_is_image_only_and_links_to_catalog(): void
+    {
+        Setting::query()->create([
+            'key' => Setting::HOME_HERO_IMAGE,
+            'value' => 'demo/product-2.svg',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('class="hero" href="'.route('en.catalog.index').'"', false)
+            ->assertSee(Storage::url('demo/product-2.svg'), false)
+            ->assertDontSee('hero__copy', false)
+            ->assertDontSee('hero__title', false);
+    }
+
+    public function test_home_banner_does_not_fall_back_to_a_product_image(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('class="hero"', false)
+            ->assertDontSee('class="hero__image"', false);
     }
 
     public function test_product_page_and_cart_work(): void
@@ -122,11 +147,11 @@ class StorefrontTest extends TestCase
     {
         $this->actingAs(User::firstOrFail());
 
-        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones', 'orders', 'newsletter-subscribers'] as $resource) {
+        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones', 'orders', 'newsletter-subscribers', 'settings'] as $resource) {
             $this->get('/admin/'.$resource)->assertOk();
         }
 
-        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones'] as $resource) {
+        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones', 'settings'] as $resource) {
             $this->get('/admin/'.$resource.'/create')->assertOk();
         }
 
