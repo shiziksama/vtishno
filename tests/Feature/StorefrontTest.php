@@ -91,6 +91,20 @@ class StorefrontTest extends TestCase
             ]);
     }
 
+    public function test_footer_lists_shop_taxonomies_and_instagram_instead_of_email(): void
+    {
+        $tag = Tag::create(['position' => 1, 'is_published' => true]);
+        $tag->translations()->create(['locale' => 'en', 'name' => 'Footer tag', 'slug' => 'footer-tag']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('site-footer__subheading', false)
+            ->assertSee('Pysanka Collection')
+            ->assertSee('Footer tag')
+            ->assertSee('href="https://www.instagram.com/vtishno"', false)
+            ->assertDontSee('mailto:', false);
+    }
+
     public function test_product_page_and_cart_work(): void
     {
         $product = Product::where('sku', 'VT-001')->firstOrFail();

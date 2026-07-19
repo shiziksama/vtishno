@@ -116,13 +116,25 @@
             <div class="site-footer__column">
                 <h3 class="site-footer__heading">{{ __('store.shop') }}</h3>
                 <a class="site-footer__link" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.shop') }}</a>
+                @if($menuCollections->isNotEmpty())
+                    <div class="site-footer__subheading">{{ __('store.collections') }}</div>
+                    @foreach($menuCollections as $footerCollection)
+                        <a class="site-footer__link site-footer__link--nested" href="{{ route(app()->getLocale().'.collections.show', $footerCollection->localized('slug')) }}">{{ $footerCollection->localized('name') }}</a>
+                    @endforeach
+                @endif
+                @if($menuTags->isNotEmpty())
+                    <div class="site-footer__subheading">{{ __('store.tags') }}</div>
+                    @foreach($menuTags as $footerTag)
+                        <a class="site-footer__link site-footer__link--nested" href="{{ route(app()->getLocale().'.tags.show', $footerTag->localized('slug')) }}">{{ $footerTag->localized('name') }}</a>
+                    @endforeach
+                @endif
                 <a class="site-footer__link" href="{{ route(app()->getLocale().'.cart.show') }}">{{ __('store.cart') }}</a>
             </div>
             <div class="site-footer__column">
                 <h3 class="site-footer__heading">{{ __('store.blog') }}</h3>
                 <a class="site-footer__link" href="{{ route(app()->getLocale().'.blog.index') }}">{{ __('store.journal') }}</a>
                 @foreach($footerPages as $footerPage)<a class="site-footer__link" href="{{ route(app()->getLocale().'.pages.show', $footerPage->localized('slug')) }}">{{ $footerPage->localized('title') }}</a>@endforeach
-                <a class="site-footer__link" href="mailto:{{ config('shop.admin_email') }}">{{ __('store.email') }}</a>
+                <a class="site-footer__link" href="{{ config('shop.instagram_url') }}" target="_blank" rel="noopener noreferrer">Instagram</a>
             </div>
         </div>
     </footer>
