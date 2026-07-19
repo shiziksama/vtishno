@@ -2,7 +2,7 @@
 
 return [
     'announcement' => 'Worldwide delivery · Handmade in Kyiv',
-    'shop' => 'Shop', 'collections' => 'Collections', 'blog' => 'Journal', 'cart' => 'Cart',
+    'home' => 'Home', 'shop' => 'Shop', 'collections' => 'Collections', 'blog' => 'Journal', 'cart' => 'Cart',
     'view_all' => 'view all', 'featured_collection' => 'Featured collection', 'available_now' => 'Available now',
     'hero_title' => 'Small joyful things, made slowly by hand',
     'hero_text' => 'Original ceramic characters and warm details for your everyday rituals.',
@@ -25,7 +25,7 @@ return [
     'handmade' => 'entirely handmade in Kyiv', 'worldwide' => 'shipping worldwide', 'original' => 'original forms and paintings',
     'related_products' => 'You may also like', 'description' => 'About this piece',
     'zoom_image' => 'Zoom image', 'show_image' => 'Show image :number',
-    'tags' => 'Tags', 'menu_blog' => 'Blog', 'open_menu' => 'Open menu', 'close_menu' => 'Close menu', 'main_navigation' => 'Main navigation',
+    'tags' => 'Tags', 'menu_blog' => 'Blog', 'breadcrumbs' => 'Breadcrumbs', 'open_menu' => 'Open menu', 'close_menu' => 'Close menu', 'main_navigation' => 'Main navigation',
     'order_confirmation_subject' => 'Order :number confirmed', 'thank_you' => 'Thank you!',
     'order_received' => 'We received your order :number.', 'we_will_contact' => 'We will contact you shortly to arrange delivery.',
 ];

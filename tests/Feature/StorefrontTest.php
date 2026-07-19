@@ -67,6 +67,24 @@ class StorefrontTest extends TestCase
             ->assertSee(Storage::disk('public')->url('content/posts/second.jpg'), false);
     }
 
+    public function test_article_page_contains_localized_breadcrumbs(): void
+    {
+        $this->get('/blog/little-guardians')
+            ->assertOk()
+            ->assertSee('aria-label="Breadcrumbs"', false)
+            ->assertSee('href="'.route('en.home').'"', false)
+            ->assertSee('href="'.route('en.blog.index').'"', false)
+            ->assertSeeInOrder(['Home', 'Journal', 'Little guardians in a modern home'])
+            ->assertSee('"@type":"BreadcrumbList"', false);
+
+        $this->get('/uk/blog/kotyky-pysanky')
+            ->assertOk()
+            ->assertSee('aria-label="Навігаційний ланцюжок"', false)
+            ->assertSee('href="'.route('uk.home').'"', false)
+            ->assertSee('href="'.route('uk.blog.index').'"', false)
+            ->assertSeeInOrder(['Головна', 'Блог', 'Котики-писанки як маленькі обереги в сучасному домі']);
+    }
+
     public function test_content_editor_enables_image_uploads_and_grids(): void
     {
         $editor = ContentEditor::make('content', 'content/posts');

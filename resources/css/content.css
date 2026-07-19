@@ -37,6 +37,12 @@
     padding: 75px 0;
 }
 
+.article-page > .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
 .article-page__eyebrow {
     color: #a89dbb;
     font-size: 10px;
