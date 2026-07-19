@@ -1,7 +1,7 @@
 @php($zoneData = $zones->map(fn($zone) => ['name' => $zone->name, 'rate' => $zone->rate_per_item_usd_cents, 'fallback' => $zone->is_fallback, 'countries' => $zone->countries->pluck('country_code')])->values())
 <x-store.layout :title="__('store.checkout')">
     <form class="checkout" method="post" action="{{ route(app()->getLocale().'.checkout.store') }}"
-          x-data="{ country: @js(old('country_code', 'UA')), zones: @js($zoneData), quantity: {{ $lines->sum('quantity') }}, subtotal: {{ $subtotal }}, get zone() { return this.zones.find(z => z.countries.includes(this.country)) || this.zones.find(z => z.fallback) }, get shipping() { return this.zone ? this.zone.rate * this.quantity : 0 }, money(cents) { return '$' + (cents / 100).toFixed(2) } }">
+          x-data="{ country: @js(old('country_code', 'UA')), zones: @js($zoneData), quantity: {{ $lines->sum('quantity') }}, subtotal: {{ $subtotal }}, currency: @js($currency->code), currencyRate: {{ (float) $currency->rate_from_usd }}, locale: @js(app()->getLocale()), get zone() { return this.zones.find(z => z.countries.includes(this.country)) || this.zones.find(z => z.fallback) }, get shipping() { return this.zone ? this.zone.rate * this.quantity : 0 }, money(cents) { return new Intl.NumberFormat(this.locale, { style: 'currency', currency: this.currency }).format((cents / 100) * this.currencyRate) } }">
         @csrf
         <div class="shell checkout__layout">
             <section class="checkout__details">
@@ -41,10 +41,10 @@
                 </div>
             </section>
             <aside class="order-summary checkout__summary">
-                @foreach($lines as $line)<div class="order-summary__row"><span>{{ $line->product->localized('name') }} × {{ $line->quantity }}</span><span>${{ number_format($line->total_usd_cents / 100, 2) }}</span></div>@endforeach
+                @foreach($lines as $line)<div class="order-summary__row"><span>{{ $line->product->localized('name') }} × {{ $line->quantity }}</span><span><x-store.price :amount="$line->total_usd_cents" :currency="$currency" /></span></div>@endforeach
                 <div class="order-summary__row"><span>{{ __('store.subtotal') }}</span><span x-text="money(subtotal)"></span></div>
                 <div class="order-summary__row"><span>{{ __('store.shipping') }} <small x-text="zone ? '(' + zone.name + ')' : ''"></small></span><span x-text="money(shipping)"></span></div>
-                <div class="order-summary__row order-summary__row--total"><span>{{ __('store.order_total') }}</span><span x-text="money(subtotal + shipping) + ' USD'"></span></div>
+                <div class="order-summary__row order-summary__row--total"><span>{{ __('store.order_total') }}</span><span x-text="money(subtotal + shipping)"></span></div>
                 <p class="order-summary__note">{{ __('store.payment_note') }}</p>
                 <button class="button order-summary__action" type="submit">{{ __('store.place_order') }}</button>
             </aside>

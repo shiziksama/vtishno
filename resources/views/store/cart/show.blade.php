@@ -11,19 +11,19 @@
                         @if($image)<img class="cart-line__image" src="{{ Storage::url($image->path) }}" alt="{{ $line->product->localized('name') }}">@else<div class="cart-line__placeholder"></div>@endif
                         <div class="cart-line__details">
                             <h3 class="cart-line__title">{{ $line->product->localized('name') }}</h3>
-                            <div class="cart-line__price">{{ App\Support\Money::format($line->product->price) }}</div>
+                            <div class="cart-line__price"><x-store.price :amount="$line->product->price" /></div>
                             <form class="cart-line__remove-form" method="post" action="{{ route(app()->getLocale().'.cart.remove', $line->product) }}">@csrf @method('delete')<button class="text-link cart-line__remove" type="submit">{{ __('store.remove') }}</button></form>
                         </div>
                         <form class="cart-line__quantity-form" method="post" action="{{ route(app()->getLocale().'.cart.update', $line->product) }}">
                             @csrf @method('patch')
                             <input class="cart-line__quantity" type="number" name="quantity" min="0" max="{{ $line->product->stock_quantity }}" value="{{ $line->quantity }}" onchange="this.form.submit()">
                         </form>
-                        <strong class="cart-line__total">{{ App\Support\Money::format($line->total_usd_cents) }}</strong>
+                        <strong class="cart-line__total"><x-store.price :amount="$line->total_usd_cents" /></strong>
                     </article>
                 @endforeach
             </section>
             <aside class="order-summary">
-                <div class="order-summary__row"><span>{{ __('store.subtotal') }}</span><strong>{{ App\Support\Money::format($subtotal) }}</strong></div>
+                <div class="order-summary__row"><span>{{ __('store.subtotal') }}</span><strong><x-store.price :amount="$subtotal" /></strong></div>
                 <p class="order-summary__note">{{ __('store.payment_note') }}</p>
                 <a class="button order-summary__action" href="{{ route(app()->getLocale().'.checkout.show') }}">{{ __('store.checkout') }}</a>
             </aside>

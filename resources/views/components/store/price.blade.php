@@ -1,0 +1,1 @@
+@props(['amount', 'currency' => null, 'locale' => null])@php($resolvedCurrency = is_string($currency) ? App\Support\Money::currency($currency) : $currency){{ App\Support\Money::format((int) $amount, $resolvedCurrency, $locale) }}

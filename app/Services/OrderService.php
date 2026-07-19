@@ -7,6 +7,7 @@ use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\ShippingZone;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use RuntimeException;
@@ -24,7 +25,9 @@ class OrderService
         $zone = ShippingZone::forCountry($data['country_code']);
         throw_unless($zone, RuntimeException::class, 'Delivery is unavailable for this country.');
 
-        $order = DB::transaction(function () use ($cartItems, $data, $zone): Order {
+        $displayCurrency = Money::currency()->code;
+
+        $order = DB::transaction(function () use ($cartItems, $data, $zone, $displayCurrency): Order {
             $products = Product::query()
                 ->published()
                 ->with('translations')
@@ -54,7 +57,7 @@ class OrderService
             $order = Order::create([
                 ...$data,
                 'locale' => app()->getLocale(),
-                'display_currency' => request()->cookie('currency', 'USD'),
+                'display_currency' => $displayCurrency,
                 'shipping_zone_name' => $zone->name,
                 'shipping_rate_per_item_usd_cents' => $zone->rate_per_item_usd_cents,
                 'shipping_items_count' => $quantity,

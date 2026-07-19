@@ -7,15 +7,15 @@
 | {{ __('store.product') }} | {{ __('store.quantity') }} | {{ __('store.total') }} |
 | :-- | --: | --: |
 @foreach ($order->items as $item)
-| {{ $item->name }} | {{ $item->quantity }} | ${{ number_format($item->line_total_usd_cents / 100, 2) }} |
+| {{ $item->name }} | {{ $item->quantity }} | <x-store.price :amount="$item->line_total_usd_cents" :currency="$order->display_currency" :locale="$order->locale" /> |
 @endforeach
 </x-mail::table>
 
-{{ __('store.shipping') }}: ${{ number_format($order->shipping_usd_cents / 100, 2) }}  
-**{{ __('store.total') }}: ${{ number_format($order->total_usd_cents / 100, 2) }} USD**
+{{ __('store.shipping') }}: <x-store.price :amount="$order->shipping_usd_cents" :currency="$order->display_currency" :locale="$order->locale" />
+
+**{{ __('store.total') }}: <x-store.price :amount="$order->total_usd_cents" :currency="$order->display_currency" :locale="$order->locale" />**
 
 {{ __('store.we_will_contact') }}
 
 {{ config('app.name') }}
 </x-mail::message>
-

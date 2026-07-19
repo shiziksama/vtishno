@@ -85,7 +85,7 @@
         </div>
         <div class="product-detail__info">
             <h1 class="product-detail__title">{{ $translation->name }}</h1>
-            <div class="product-detail__price">{{ App\Support\Money::format($product->price) }}</div>
+            <div class="product-detail__price"><x-store.price :amount="$product->price" /></div>
             @if($translation->short_description)<p class="product-detail__lead">{{ $translation->short_description }}</p>@endif
             <div class="product-detail__stock">{{ $product->in_stock ? __('store.in_stock') : __('store.out_of_stock') }}</div>
             <form class="purchase-form" method="post" action="{{ route(app()->getLocale().'.cart.add', $product) }}">

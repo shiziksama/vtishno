@@ -8,6 +8,7 @@ use App\Models\ShippingZone;
 use App\Services\CartService;
 use App\Services\OrderService;
 use App\Support\Countries;
+use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use RuntimeException;
@@ -20,11 +21,14 @@ class CheckoutController extends Controller
             return redirect()->route(app()->getLocale().'.catalog.index');
         }
 
+        $currency = Money::currency();
+
         return view('store.checkout.show', [
             'lines' => $cart->lines(),
             'subtotal' => $cart->subtotal(),
             'countries' => Countries::options(app()->getLocale()),
             'zones' => ShippingZone::query()->where('is_enabled', true)->with('countries')->get(),
+            'currency' => $currency,
         ]);
     }
 

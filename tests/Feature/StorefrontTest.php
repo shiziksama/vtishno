@@ -10,6 +10,7 @@ use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Support\Money;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -49,6 +50,17 @@ class StorefrontTest extends TestCase
         $this->assertSame(4800, $product->price);
         $this->post(route('en.cart.add', $product), ['quantity' => 2])->assertRedirect();
         $this->get(route('en.cart.show'))->assertOk()->assertSee('Grebinets')->assertSee('96.00');
+        $this->get(route('en.checkout.show'))->assertOk()->assertSee('Grebinets')->assertSee('$96.00');
+    }
+
+    public function test_money_is_formatted_for_the_storefront_locale(): void
+    {
+        $usd = Money::currency('USD');
+        $uah = Money::currency('UAH');
+
+        $this->assertSame('$1,234.50', Money::format(123450, $usd, 'en'));
+        $this->assertSame("1\u{00A0}234,50\u{00A0}USD", Money::format(123450, $usd, 'uk'));
+        $this->assertSame("1\u{00A0}992,00\u{00A0}₴", Money::format(4800, $uah, 'uk'));
     }
 
     public function test_out_of_stock_product_is_marked_as_sold_out_in_each_locale(): void
@@ -79,6 +91,9 @@ class StorefrontTest extends TestCase
         $this->assertSame(10200, $order->total_usd_cents);
         $this->assertSame($stock - 2, $product->fresh()->stock_quantity);
         $this->assertDatabaseHas('order_items', ['order_id' => $order->id, 'sku' => 'VT-001', 'quantity' => 2]);
+        $this->get(route('en.checkout.success', $order))->assertOk()->assertSee('$102.00');
+        $this->assertStringContainsString('$102.00', (new OrderConfirmationMail($order->load('items')))->render());
+        $this->assertStringContainsString('$102.00', (new AdminNewOrderMail($order))->render());
         Mail::assertSent(OrderConfirmationMail::class);
         Mail::assertSent(AdminNewOrderMail::class);
     }

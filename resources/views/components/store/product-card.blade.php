@@ -12,6 +12,6 @@
             @unless ($product->in_stock)<span class="product-card__badge">{{ __('store.out_of_stock') }}</span>@endunless
         </div>
         <h3 class="product-card__title">{{ $translation->name }}</h3>
-        <div class="product-card__price">{{ App\Support\Money::format($product->price) }}</div>
+        <div class="product-card__price"><x-store.price :amount="$product->price" /></div>
     </a>
 </article>
