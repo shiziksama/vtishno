@@ -25,6 +25,7 @@ return [
     'handmade' => 'зроблено повністю вручну в Києві', 'worldwide' => 'відправляємо по всьому світу', 'original' => 'авторські форми та розписи',
     'related_products' => 'Вам також сподобається', 'description' => 'Про цю роботу',
     'zoom_image' => 'Збільшити фото', 'show_image' => 'Показати фото :number',
+    'tags' => 'Теги', 'menu_blog' => 'Блог', 'open_menu' => 'Відкрити меню', 'close_menu' => 'Закрити меню', 'main_navigation' => 'Головна навігація',
     'order_confirmation_subject' => 'Замовлення :number підтверджено', 'thank_you' => 'Дякуємо!',
     'order_received' => 'Ми отримали ваше замовлення :number.', 'we_will_contact' => 'Невдовзі звʼяжемося з вами щодо доставки.',
 ];

@@ -8,6 +8,7 @@ use App\Filament\Resources\ProductResource\Pages\EditProduct;
 use App\Filament\Resources\TagResource\Pages\CreateTag;
 use App\Mail\AdminNewOrderMail;
 use App\Mail\OrderConfirmationMail;
+use App\Models\Collection as ProductCollection;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
@@ -60,6 +61,34 @@ class StorefrontTest extends TestCase
             ->assertOk()
             ->assertSee('class="hero"', false)
             ->assertDontSee('class="hero__image"', false);
+    }
+
+    public function test_header_uses_a_burger_menu_with_sorted_dynamic_links(): void
+    {
+        foreach ([
+            ['position' => 20, 'name' => 'Later collection', 'slug' => 'later-collection'],
+            ['position' => 0, 'name' => 'Early collection', 'slug' => 'early-collection'],
+        ] as $data) {
+            $collection = ProductCollection::create(['position' => $data['position'], 'is_published' => true]);
+            $collection->translations()->create(['locale' => 'en', 'name' => $data['name'], 'slug' => $data['slug']]);
+        }
+
+        foreach ([
+            ['position' => 20, 'name' => 'Later tag', 'slug' => 'later-tag'],
+            ['position' => 0, 'name' => 'Early tag', 'slug' => 'early-tag'],
+        ] as $data) {
+            $tag = Tag::create(['position' => $data['position'], 'is_published' => true]);
+            $tag->translations()->create(['locale' => 'en', 'name' => $data['name'], 'slug' => $data['slug']]);
+        }
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('class="site-header__menu-button"', false)
+            ->assertDontSee('class="site-nav"', false)
+            ->assertSeeInOrder([
+                'Collections', 'Early collection', 'Pysanka Collection', 'Later collection',
+                'Tags', 'Early tag', 'Later tag', 'About us', 'Blog', 'Contacts', 'Delivery',
+            ]);
     }
 
     public function test_product_page_and_cart_work(): void
@@ -288,7 +317,10 @@ class StorefrontTest extends TestCase
             ->assertSee('Grebinets')
             ->assertSee('href="'.route('uk.tags.show', 'sekretnyi-teh').'"', false);
 
-        $this->get('/products/grebinets')->assertOk()->assertDontSee('Secret tag');
+        $this->get('/products/grebinets')
+            ->assertOk()
+            ->assertSee('href="'.route('en.tags.show', 'secret-tag').'"', false)
+            ->assertDontSee('product-detail__tags', false);
     }
 
     public function test_sitemap_contains_localized_product_urls(): void
