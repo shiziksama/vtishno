@@ -4,48 +4,26 @@
     $images = $product->images;
     $primary = $product->primaryImage();
 
-    $breadcrumbItems = [
-        [
-            '@type' => 'ListItem',
-            'position' => 1,
-            'name' => __('store.shop'),
-            'item' => route(app()->getLocale().'.catalog.index'),
-        ],
+    $breadcrumbs = [
+        ['label' => __('store.shop'), 'url' => route(app()->getLocale().'.catalog.index')],
     ];
 
     if ($collectionTranslation) {
-        $breadcrumbItems[] = [
-            '@type' => 'ListItem',
-            'position' => count($breadcrumbItems) + 1,
-            'name' => $collectionTranslation->name,
-            'item' => route(app()->getLocale().'.collections.show', $collectionTranslation->slug),
+        $breadcrumbs[] = [
+            'label' => $collectionTranslation->name,
+            'url' => route(app()->getLocale().'.collections.show', $collectionTranslation->slug),
         ];
     }
 
-    $breadcrumbItems[] = [
-        '@type' => 'ListItem',
-        'position' => count($breadcrumbItems) + 1,
-        'name' => $translation->name,
-        'item' => route(app()->getLocale().'.products.show', $translation->slug),
-    ];
-
-    $breadcrumbSchema = [
-        '@context' => 'https://schema.org',
-        '@type' => 'BreadcrumbList',
-        'itemListElement' => $breadcrumbItems,
+    $breadcrumbs[] = [
+        'label' => $translation->name,
+        'url' => route(app()->getLocale().'.products.show', $translation->slug),
     ];
 @endphp
 <x-store.layout :title="$translation->seo_title ?: $translation->name" :description="$translation->seo_description ?: $translation->short_description" :image="$primary ? url(Storage::url($primary->path)) : null">
-    <script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <div class="shell product-detail" x-data="{ active: {{ $primary?->id ?: 'null' }} }">
         <div class="product-gallery" data-product-gallery @gallery-image-change="active = $event.detail.id">
-            <div class="breadcrumbs">
-                <a class="breadcrumbs__link" href="{{ route(app()->getLocale().'.catalog.index') }}">{{ __('store.shop') }}</a>
-                @if($collectionTranslation)
-                    / <a class="breadcrumbs__link" href="{{ route(app()->getLocale().'.collections.show', $collectionTranslation->slug) }}">{{ $collectionTranslation->name }}</a>
-                @endif
-                / {{ $translation->name }}
-            </div>
+            <x-store.breadcrumbs :items="$breadcrumbs" />
             <div class="product-gallery__main">
                 @forelse($images as $image)
                     <a
