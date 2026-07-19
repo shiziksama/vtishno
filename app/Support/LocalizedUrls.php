@@ -6,6 +6,7 @@ use App\Models\CollectionTranslation;
 use App\Models\PageTranslation;
 use App\Models\PostTranslation;
 use App\Models\ProductTranslation;
+use App\Models\TagTranslation;
 use Illuminate\Support\Facades\Route;
 
 class LocalizedUrls
@@ -39,6 +40,7 @@ class LocalizedUrls
         $translationClass = match ($route) {
             'products.show' => ProductTranslation::class,
             'collections.show' => CollectionTranslation::class,
+            'tags.show' => TagTranslation::class,
             'blog.show' => PostTranslation::class,
             'pages.show' => PageTranslation::class,
             default => null,
@@ -51,6 +53,7 @@ class LocalizedUrls
         $foreignKey = match ($translationClass) {
             ProductTranslation::class => 'product_id',
             CollectionTranslation::class => 'collection_id',
+            TagTranslation::class => 'tag_id',
             PostTranslation::class => 'post_id',
             default => 'page_id',
         };

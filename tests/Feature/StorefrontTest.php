@@ -5,11 +5,13 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\ProductResource\Pages\CreateProduct;
 use App\Filament\Resources\ProductResource\Pages\EditProduct;
+use App\Filament\Resources\TagResource\Pages\CreateTag;
 use App\Mail\AdminNewOrderMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Tag;
 use App\Models\User;
 use App\Support\Money;
 use Database\Seeders\DatabaseSeeder;
@@ -147,11 +149,11 @@ class StorefrontTest extends TestCase
     {
         $this->actingAs(User::firstOrFail());
 
-        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones', 'orders', 'newsletter-subscribers', 'settings'] as $resource) {
+        foreach (['products', 'collections', 'tags', 'posts', 'pages', 'currencies', 'shipping-zones', 'orders', 'newsletter-subscribers', 'settings'] as $resource) {
             $this->get('/admin/'.$resource)->assertOk();
         }
 
-        foreach (['products', 'collections', 'posts', 'pages', 'currencies', 'shipping-zones', 'settings'] as $resource) {
+        foreach (['products', 'collections', 'tags', 'posts', 'pages', 'currencies', 'shipping-zones', 'settings'] as $resource) {
             $this->get('/admin/'.$resource.'/create')->assertOk();
         }
 
@@ -205,6 +207,59 @@ class StorefrontTest extends TestCase
             'locale' => 'en',
             'name' => 'Updated in tab',
         ]);
+    }
+
+    public function test_admin_can_create_a_tag_and_assign_multiple_tags_to_a_product(): void
+    {
+        $this->actingAs(User::firstOrFail());
+
+        Livewire::test(CreateTag::class)
+            ->fillForm([
+                'is_published' => true,
+                'translations' => [
+                    'en' => ['name' => 'Cups', 'slug' => 'cups'],
+                    'uk' => ['name' => 'Чашки', 'slug' => 'chashky'],
+                ],
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $firstTag = Tag::firstOrFail();
+        $secondTag = Tag::create(['is_published' => true]);
+        $secondTag->translations()->createMany([
+            ['locale' => 'en', 'name' => 'Gifts', 'slug' => 'gifts'],
+            ['locale' => 'uk', 'name' => 'Подарунки', 'slug' => 'podarunky'],
+        ]);
+        $product = Product::where('sku', 'VT-001')->firstOrFail();
+
+        Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+            ->fillForm(['tags' => [$firstTag->id, $secondTag->id]])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertEqualsCanonicalizing(
+            [$firstTag->id, $secondTag->id],
+            $product->fresh()->tags()->pluck('tags.id')->all(),
+        );
+    }
+
+    public function test_tag_page_lists_products_without_showing_tags_on_product_page(): void
+    {
+        $tag = Tag::create(['is_published' => true]);
+        $tag->translations()->createMany([
+            ['locale' => 'en', 'name' => 'Secret tag', 'slug' => 'secret-tag'],
+            ['locale' => 'uk', 'name' => 'Секретний тег', 'slug' => 'sekretnyi-teh'],
+        ]);
+        $product = Product::where('sku', 'VT-001')->firstOrFail();
+        $product->tags()->attach($tag);
+
+        $this->get('/tags/secret-tag')
+            ->assertOk()
+            ->assertSee('Secret tag')
+            ->assertSee('Grebinets')
+            ->assertSee('href="'.route('uk.tags.show', 'sekretnyi-teh').'"', false);
+
+        $this->get('/products/grebinets')->assertOk()->assertDontSee('Secret tag');
     }
 
     public function test_sitemap_contains_localized_product_urls(): void

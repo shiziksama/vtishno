@@ -18,6 +18,7 @@ $storeRoutes = function (string $locale): void {
     Route::get('/', HomeController::class)->name("{$locale}.home");
     Route::get('/shop', [CatalogController::class, 'index'])->name("{$locale}.catalog.index");
     Route::get('/collections/{slug}', [CatalogController::class, 'collection'])->name("{$locale}.collections.show");
+    Route::get('/tags/{slug}', [CatalogController::class, 'tag'])->name("{$locale}.tags.show");
     Route::get('/products/{slug}', [CatalogController::class, 'show'])->name("{$locale}.products.show");
     Route::get('/blog', [BlogController::class, 'index'])->name("{$locale}.blog.index");
     Route::get('/blog/{slug}', [BlogController::class, 'show'])->name("{$locale}.blog.show");

@@ -31,6 +31,7 @@ class ProductResource extends Resource
         return $schema->components([
             TextInput::make('sku')->required()->maxLength(100)->unique(ignoreRecord: true),
             Select::make('collection_id')->relationship('collection', 'id')->getOptionLabelFromRecordUsing(fn ($record) => $record->localized('name'))->searchable()->preload(),
+            Select::make('tags')->relationship('tags', 'id')->multiple()->getOptionLabelFromRecordUsing(fn ($record) => $record->localized('name'))->searchable()->preload(),
             TextInput::make('price')->required()->integer()->minValue(0),
             TextInput::make('stock_quantity')->required()->numeric()->minValue(0)->default(0),
             TextInput::make('position')->numeric()->default(0),
