@@ -56,3 +56,29 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Deployment and production sync
+
+Every push to `main` triggers `.github/workflows/deploy.yml`. It follows the same deployment flow as
+the `lamastravels` project: GitHub Actions builds the Vite assets, updates the Git checkout at
+`lamastravels.in.ua/vtishno`, installs production Composer dependencies, runs migrations and Laravel
+optimization, and uploads `public/build`.
+
+The workflow expects the repository variables `ADM_HOST` and `ADM_USER`, plus the repository secret
+`ADM_PASSWORD`. The application must already be cloned on the server and have its production `.env`.
+The web server document root must point to `lamastravels.in.ua/vtishno/public`.
+
+To copy production data back into the local Docker environment:
+
+```bash
+scripts/sync.sh
+```
+
+The script defaults to `stylnash@stylnash.ftp.tools:lamastravels.in.ua/vtishno`. Its `REMOTE_HOST`,
+`REMOTE_USER`, `REMOTE_PORT` and `REMOTE_PATH` environment variables can override those defaults.
+
+The sync is production-to-local only. It connects as `stylnash@stylnash.ftp.tools`, reads the active
+database settings through Laravel's `config()`, creates a temporary SQL dump with `mysqldump`,
+downloads it under `.local/backups`, removes the server copy, downloads `storage/app/public`, and
+imports the SQL into the local MySQL container. The server needs `mysqldump`; `.local` is ignored by
+Git.
