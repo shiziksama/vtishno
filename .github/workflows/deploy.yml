@@ -1,0 +1,51 @@
+name: Deploy Vtishno Shop
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend assets
+        run: npm run build
+
+      - name: Update application on server
+        uses: appleboy/ssh-action@v0.1.6
+        with:
+          host: ${{ vars.ADM_HOST }}
+          username: ${{ vars.ADM_USER }}
+          password: ${{ secrets.ADM_PASSWORD }}
+          script: |
+            set -e
+            cd lamastravels.in.ua/vtishno
+            git pull --ff-only
+            composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+            php artisan migrate --force
+            php artisan storage:link --force
+            php artisan optimize
+
+      - name: Upload built assets to server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ vars.ADM_HOST }}
+          username: ${{ vars.ADM_USER }}
+          password: ${{ secrets.ADM_PASSWORD }}
+          source: public/build
+          target: lamastravels.in.ua/vtishno
+
